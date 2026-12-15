@@ -1,0 +1,7 @@
+Her three tracks as .mp3, named exactly (all small letters):
+
+  faith monaco - eyesore.mp3
+  faith monaco - limerence.mp3
+  faith monaco - the last day of the world.mp3
+
+Without the files the play button does nothing and the SoundCloud button still opens the track.
