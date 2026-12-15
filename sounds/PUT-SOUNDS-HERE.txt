@@ -1,9 +1,4 @@
-The eight pads in OSC B play sounds from this folder.
-
-Name the files exactly:   1.wav  2.wav  3.wav  4.wav  5.wav  6.wav  7.wav  8.wav
-(.mp3 works too: 1.mp3 and so on)
-
-Pad order: 1 KICK, 2 SNARE, 3 HAT, 4 CLAP, 5 808, 6 PERC, 7 RISE, 8 STAB.
-Any pad without a file keeps its stand-in sound. Short one-shots work best.
-
-Only put sounds here that she says can be on a public website: anybody can download what is in this folder.
+The sounds the site plays. The file name is the slot:
+1 = kick (not here yet: the site uses a made-up kick until you add 1.wav)
+2 = snare, 3 = hat, 4 = clap, 5 = 808, 6 = open hat
+Use .wav or .mp3. Anyone can download what is in this folder, so only put in sounds Faith is fine with being public.
