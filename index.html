@@ -24,7 +24,7 @@
     --steel-500: #5e5654;   /* lines and quiet labels */
     --ink: #dcd6d1;         /* text: bone, not white */
     --quiet: #8e8581;       /* second text */
-    --molten: #ff4fb0;      /* the accent: MODE 1, hot pink */
+    --molten: #ff4fb0;      /* the accent: hot pink until the visitor picks another with the colour wheel */
     --spark: #ff8fd3;       /* the brightest accent, for lines on the displays */
     --screen: #0a0909;      /* the displays */
     --hot: #e62e97;         /* the filled buttons */
@@ -34,10 +34,7 @@
     --display: "Press Start 2P", ui-monospace, Menlo, Consolas, monospace;   /* the blocky pixel font: names, labels, buttons */
     --mono: "VT323", ui-monospace, Menlo, Consolas, monospace;               /* a lighter pixel font for sentences and numbers */
   }
-  /* MODE 2 is red, MODE 3 is green, MODE 4 is blue (MODE 1, pink, is the list above) */
-  body[data-mode="2"] { --molten: #ff2d3a; --spark: #ff6a6a; --hot: #e01a28; --hot-edge: #ff7a82; --hot-small: #ffd9db; --rgb: 255, 45, 58; }
-  body[data-mode="3"] { --molten: #2fe05a; --spark: #7dff94; --hot: #1ca843; --hot-edge: #86f09d; --hot-small: #dcffe3; --rgb: 47, 224, 90; }
-  body[data-mode="4"] { --molten: #3a94ff; --spark: #7dbcff; --hot: #1f74e0; --hot-edge: #86bdf5; --hot-small: #dcebff; --rgb: 58, 148, 255; }
+  /* The accent colour above is only the start: the little colour wheel next to her name changes it (the script sets these same names). */
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   * { box-sizing: border-box; }
   html, body { height: 100%; margin: 0; }
@@ -59,7 +56,9 @@
   /* ---------- the plugin ---------- */
   .plugin { position: relative; width: min(1180px, 100%); background: var(--steel-900); border: 1px solid #000; border-radius: 6px; box-shadow: 0 0 0 1px #2f2a29 inset, 0 30px 90px rgba(0, 0, 0, 0.8); padding: 8px; display: grid; gap: 8px; }
   /* the worn surface: grit, scratches and thin red veins, painted once by the script at the bottom and laid over everything */
-  .plugin::after { content: ""; position: absolute; inset: 0; border-radius: 6px; background: var(--wear, none) center / 100% 100% no-repeat; pointer-events: none; mix-blend-mode: screen; opacity: 0.9; z-index: 5; }
+  .plugin::after { content: ""; position: absolute; inset: 0; border-radius: 6px; background: var(--wear, none) center / 100% 100% no-repeat; pointer-events: none; mix-blend-mode: screen; opacity: 0.9; z-index: 1; }
+  /* everything you click, turn or read sits ABOVE those coloured lines; the lines only show on the bare metal between */
+  .btn, .knob, .screen, .board, .matrixbox, .photo, .wheel, .tintwheel, .browser, .module h2, .mod h2 { position: relative; z-index: 2; }
   .label { font-family: var(--display); text-transform: uppercase; font-size: 8px; color: var(--quiet); }
   .screen { background: var(--screen); border: 1px solid #000; border-radius: 3px; box-shadow: 0 0 0 1px #2a2626; }
   canvas { display: block; width: 100%; height: 100%; }
@@ -109,6 +108,21 @@
   .pads button { min-height: 28px; padding: 0 2px; font-size: 9px; } .pads button.hit { background: var(--hot); color: #fff; } .pads button.armed { box-shadow: 0 0 0 1px var(--spark) inset; }
   .keysrc { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; } .keysrc button, .pads button, .waves button { overflow: hidden; } .keysrc button[aria-pressed="true"] { background: var(--hot); color: #fff; }
   /* MODE 1 / 2 / 3 above the plugin (same pixel buttons as on the other sites) */
+  /* the colour wheel next to her name: click it and pick any colour */
+  .brand h1 { display: flex; align-items: center; gap: 10px; }
+  .tintwheel { position: relative; width: 22px; height: 22px; flex: none; border-radius: 50%; cursor: pointer; background: conic-gradient(#ff3b3b, #ffb13b, #f4ff3b, #3bff6a, #3bdcff, #5a3bff, #ff3bd0, #ff3b3b); box-shadow: 0 0 0 2px #000, 0 0 0 3px var(--steel-500); }
+  .tintwheel::after { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: var(--molten); box-shadow: 0 0 0 1px #000; }
+  .tintwheel input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; padding: 0; border: 0; }
+  .tintwheel:focus-within { outline: 2px solid var(--spark); outline-offset: 3px; }
+
+  /* MODE 2: the phone. It is its own page (phone.html, the same phone layout as the other artist sites) shown full-size here. */
+  #phoneFrame { display: none; position: fixed; inset: 0; width: 100%; height: 100%; border: 0; z-index: 1; background: #000; }
+  body[data-view="phone"] #phoneFrame { display: block; } body[data-view="phone"] .fitbox { display: none; }
+  body[data-view="phone"] .wrap { position: fixed; left: 0; right: 0; top: 0; min-height: 0; padding: 12px 16px 0; z-index: 4; pointer-events: none; } body[data-view="phone"] .modes { pointer-events: auto; }
+  body[data-view="phone"] .madeby, body[data-view="phone"] .visits { z-index: 5; }
+  body[data-view="phone"] .foot { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding-bottom: 8px; pointer-events: none; } body[data-view="phone"] .foot > * { pointer-events: auto; }
+  .game.free { position: fixed; z-index: 30; width: min(400px, calc(100vw - 20px)); }
+
   .col { display: flex; flex-direction: column; align-items: center; gap: 12px; max-width: 100%; }
   .modes { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 6; }
   .modes button { font-family: var(--display); font-size: 9px; padding: 7px 10px; color: #fff; background: rgba(0, 0, 0, 0.55); border: 2px solid #fff; border-radius: 0; box-shadow: 0 3px 0 #fff; text-shadow: 1px 1px 0 #000; cursor: pointer; }
@@ -213,15 +227,16 @@
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
+<iframe id="phoneFrame" title="Faith Monaco, as a phone" allow="autoplay"></iframe>
 <div class="wrap"><div class="col">
-<div class="modes" id="modes" role="group" aria-label="Colour mode"><button type="button" data-m="1">MODE 1</button><button type="button" data-m="2">MODE 2</button><button type="button" data-m="3">MODE 3</button><button type="button" data-m="4">MODE 4</button></div>
+<div class="modes" id="modes" role="group" aria-label="Look: mode 1 is the plugin, mode 2 is the phone"><button type="button" data-m="1">MODE 1</button><button type="button" data-m="2">MODE 2</button></div>
 <div class="fitbox" id="fitbox">
 <main class="plugin" id="plugin" aria-label="Faith Monaco, a website shaped like a synth plugin">
 
   <!-- ===== header: name, track browser, output ===== -->
   <section class="top">
     <div class="brand">
-      <h1>FAITH <b>MONACO</b></h1>
+      <h1><span>FAITH <b>MONACO</b></span><label class="tintwheel" title="Pick any colour"><input type="color" id="tint" value="#ff4fb0" aria-label="Pick the colour of the plugin"></label></h1>
       <p>create what can't be copied</p>
     </div>
     <div class="browser" aria-label="Tracks">
@@ -859,15 +874,32 @@ function paintWear() {
   try { $("plugin").style.setProperty("--wear", `url(${cv.toDataURL("image/png")})`); } catch (e) {}
 }
 
-// ---- MODE 1 / 2 / 3 / 4: pink, red, green, blue. The choice is remembered. ----
-const MODES = { 1: { line: "#ff8fd3", rgb: "255,79,176", vein: "200,40,135" }, 2: { line: "#ff6a6a", rgb: "255,45,58", vein: "200,24,34" }, 3: { line: "#7dff94", rgb: "47,224,90", vein: "24,160,56" }, 4: { line: "#7dbcff", rgb: "58,148,255", vein: "24,100,200" } };
-function setMode(m) {
-  if (!MODES[m]) m = 1; document.body.dataset.mode = m; Object.assign(COL, MODES[m]); paintWear();
+// ---- THE COLOUR WHEEL: any colour. From the one picked colour it works out the brighter line colour, the button colour and the rest. ----
+function hexHsl(hex) { const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255, mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, d = mx - mn; let h = 0; if (d) h = mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; return [h * 60, d ? d / (1 - Math.abs(2 * l - 1)) : 0, l]; }
+function hslRgb(h, s2, l) { const f = (n) => { const k = (n + h / 30) % 12; return Math.round(255 * (l - s2 * Math.min(l, 1 - l) * Math.max(-1, Math.min(k - 3, 9 - k, 1)))); }; return [f(0), f(8), f(4)]; }
+function setTint(hex, keep) {
+  if (!/^#[0-9a-f]{6}$/i.test(hex)) hex = "#ff4fb0"; const [h, s0, l0] = hexHsl(hex), l = Math.max(0.5, Math.min(0.72, l0)), sat = l0 < 0.12 || l0 > 0.94 ? 0 : s0;   // kept bright enough to read on the dark plugin
+  const css = (a) => `rgb(${a.join(", ")})`, main = hslRgb(h, sat, l), st = document.body.style;
+  st.setProperty("--molten", css(main)); st.setProperty("--rgb", main.join(", ")); st.setProperty("--spark", css(hslRgb(h, sat, Math.min(0.82, l + 0.14)))); st.setProperty("--hot", css(hslRgb(h, sat * 0.9, Math.min(0.46, l - 0.1))));
+  st.setProperty("--hot-edge", css(hslRgb(h, sat, Math.min(0.85, l + 0.18)))); st.setProperty("--hot-small", css(hslRgb(h, sat, 0.93)));
+  COL.line = css(hslRgb(h, sat, Math.min(0.82, l + 0.14))); COL.rgb = main.join(","); COL.vein = hslRgb(h, sat, 0.42).join(",");
+  $("tint").value = hex; paintWear(); if (!keep) { try { localStorage.setItem("fm-tint", hex); } catch (e) {} } if (still) requestAnimationFrame(draw);
+}
+$("tint").addEventListener("input", (e) => setTint(e.target.value));
+{ let c = "#ff4fb0"; try { c = localStorage.getItem("fm-tint") || c; } catch (e) {} setTint(c, true); }
+
+// ---- MODE 1 = the plugin, MODE 2 = the phone (the page phone.html, shown full-size). On a phone MODE 2 is the start, on a computer MODE 1; a visitor's own choice is remembered after that. ----
+function setMode(m, quiet) {
+  m = m === 2 ? 2 : 1; const phone = m === 2, fr = $("phoneFrame");
+  if (phone) { loopStop(); for (const n of [...voices.keys()]) noteOff(n); player.pause(); $("play").innerHTML = "&#9654; play"; } if (SN.open) snClose();
+  document.body.dataset.view = phone ? "phone" : "plugin";
+  if (phone) { if (!fr.getAttribute("src")) fr.src = "phone.html"; } else fr.removeAttribute("src");   // leaving the phone also stops its music
+  const g = $("game"); g.classList.toggle("free", phone); if (phone) document.body.appendChild(g); else $("plugin").insertBefore(g, $("roll"));   // the game floats over the phone in mode 2
   for (const b of $("modes").children) { const on = Number(b.dataset.m) === m; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); }
-  try { localStorage.setItem("fm-mode2", String(m)); } catch (e) {} if (still) requestAnimationFrame(draw);
+  if (!quiet) { try { localStorage.setItem("fm-look", String(m)); } catch (e) {} } if (!phone) fitPlugin();
 }
 $("modes").onclick = (e) => { const b = e.target.closest("button"); if (b) { setMode(Number(b.dataset.m)); b.blur(); } };
-{ let m = 1; try { m = Number(localStorage.getItem("fm-mode2")) || 1; } catch (e) {} setMode(m); }
+addEventListener("message", (e) => { if (e.data === "fm-open-game" && e.source === $("phoneFrame").contentWindow) { window.focus(); snOpen(); } });   // the Game app on the phone
 
 // ---- FIT: on a computer the plugin shrinks so the whole thing fits the window with the picture showing around it ----
 function fitPlugin() {
@@ -876,7 +908,8 @@ function fitPlugin() {
   const h = pl.offsetHeight, k = Math.min(0.9, (innerWidth - 60) / 1180, (innerHeight - 112) / h);
   box.style.setProperty("--k", Math.max(0.45, k).toFixed(4)); box.style.setProperty("--h", h + "px");
 }
-fitPlugin(); addEventListener("resize", fitPlugin); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlugin);
+fitPlugin(); addEventListener("resize", fitPlugin);
+{ let m = matchMedia("(max-width: 980px), (pointer: coarse)").matches ? 2 : 1; try { m = Number(localStorage.getItem("fm-look")) || m; } catch (e) {} setMode(m, true); } if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitPlugin);
 
 // ---- the little visits counter, bottom right. DEMO: this only counts the visits on this one device. ----
 { let n = 1; try { n = (Number(localStorage.getItem("fm-visits")) || 0) + 1; localStorage.setItem("fm-visits", String(n)); } catch (e) {} $("visits").textContent = "visits " + String(n).padStart(6, "0"); }
