@@ -1,6 +1,4 @@
-Small pictures for the link buttons, as .png, named exactly (all small letters):
-
-  soundcloud.png  youtube.png  spotify.png  instagram.png      (the same files as on the other sites)
-  splice.png  beatstars.png  x.png  linktree.png               (new for this site)
-
-Square pictures work best. A missing picture shows a simple drawn sign instead.
+The app and link pictures. The file name must be exactly one of these (small letters, .png):
+instagram.png  x.png  splice.png  beatstars.png  game.png
+spotify.png  youtube.png  soundcloud.png  applemusic.png
+If a file is missing, the site draws a simple sign instead.

@@ -395,7 +395,7 @@ const LINKS = [
   { group: "prod",   icon: "spotify", name: "Spotify",    note: "prod by Faith",        link: "https://open.spotify.com/playlist/7EhBsxaY3PW3Jd442dBZi8" },
   { group: "social", icon: "instagram", name: "Instagram",  note: "@faithofspades",       link: "https://www.instagram.com/faithofspades/", hot: true },
   { group: "social", icon: "x", name: "X",          note: "@faithofspades",       link: "https://x.com/faithofspades" },
-  { group: "social", icon: "linktree", name: "Linktree",   note: "everything else",      link: "https://linktr.ee/faithofspades" },
+  { group: "music",  icon: "applemusic", name: "Apple Music", note: "Faith Monaco",       link: "https://music.apple.com/us/artist/faith-monaco/6800829250" },
 ];
 
 // ============================================================
@@ -432,7 +432,7 @@ const CREDITS = [
 
 // ---- put the links, credits and tracks on the page ----
 // the drawn signs (plain shapes, used only while a picture file is missing)
-const SIGN = { soundcloud: '<path d="M3 11h8a2.5 2.5 0 0 0 .4-5 3.6 3.6 0 0 0-6.9-.6A2.8 2.8 0 0 0 3 11z"/>', youtube: '<rect x="1.5" y="3" width="13" height="10" rx="2.5"/><path d="M6.6 5.8v4.4l3.8-2.2z" fill="currentColor"/>', spotify: '<path d="M3 5.5h10M3 8h8M3 10.5h6"/>', splice: '<path d="M1.5 8h2l1.5-4 2 8 2-6 1.5 3 1-1h3"/>', beatstars: '<path d="M8 2l1.8 3.8 4.2.5-3.1 2.8.8 4.1L8 11.2 4.3 13.200l.8-4.1L2 6.300l4.200-.5z"/>', instagram: '<rect x="2.500" y="2.500" width="11" height="11" rx="3"/><circle cx="8" cy="8" r="2.600"/>', x: '<path d="M3 3l10 10M13 3L3 13"/>', linktree: '<path d="M8 14V6M8 6L4.500 2.500M8 6l3.500-3.500M3 8h10"/>' };
+const SIGN = { applemusic: '<path d="M6 11.5V4l7-1.5V10"/><circle cx="4.5" cy="11.5" r="1.6" fill="currentColor"/><circle cx="11.5" cy="10" r="1.6" fill="currentColor"/>', soundcloud: '<path d="M3 11h8a2.5 2.5 0 0 0 .4-5 3.6 3.6 0 0 0-6.9-.6A2.8 2.8 0 0 0 3 11z"/>', youtube: '<rect x="1.5" y="3" width="13" height="10" rx="2.5"/><path d="M6.6 5.8v4.4l3.8-2.2z" fill="currentColor"/>', spotify: '<path d="M3 5.5h10M3 8h8M3 10.5h6"/>', splice: '<path d="M1.5 8h2l1.5-4 2 8 2-6 1.5 3 1-1h3"/>', beatstars: '<path d="M8 2l1.8 3.8 4.2.5-3.1 2.8.8 4.1L8 11.2 4.3 13.200l.8-4.1L2 6.300l4.200-.5z"/>', instagram: '<rect x="2.500" y="2.500" width="11" height="11" rx="3"/><circle cx="8" cy="8" r="2.600"/>', x: '<path d="M3 3l10 10M13 3L3 13"/>', linktree: '<path d="M8 14V6M8 6L4.500 2.500M8 6l3.500-3.500M3 8h10"/>' };
 const sign = (k) => `<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.500" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SIGN[k] || ""}</svg>`;
 for (const box of document.querySelectorAll("[data-links]")) box.innerHTML = LINKS.filter((l) => l.group === box.dataset.links).map((l) => `<a class="btn${l.hot ? " hot" : ""}" href="${l.link}" target="_blank" rel="noopener"><i class="ico" data-sign="${l.icon}"><img src="icons/${l.icon}.png" alt=""></i><span>${l.name}</span><small>${l.note}</small></a>`).join("");
 for (const im of document.querySelectorAll(".ico img")) { const swap = () => { im.parentNode.innerHTML = sign(im.parentNode.dataset.sign); }; if (im.complete && !im.naturalWidth) swap(); else im.onerror = swap; }

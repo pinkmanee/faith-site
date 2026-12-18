@@ -223,7 +223,7 @@
         <button class="gx gp" id="gPause" aria-label="Pause">II</button>
         <div class="gbox" id="gPauseBox"><h3>PAUSED</h3><button id="pResume">RESUME</button><button id="pRestart">RESTART</button><button id="pShop">SHOP</button><button id="pQuit">QUIT GAME</button></div>
         <div class="shop" id="gShop">
-          <header><span>QC SHOP</span><b id="shopDiscs"></b></header>
+          <header><span>FM SHOP</span><b id="shopDiscs"></b></header>
           <div class="body">
             <ul id="shopList"></ul>
             <div class="side"><canvas id="shopPrev" width="64" height="48"></canvas><p id="shopInfo"></p>
@@ -295,7 +295,7 @@ const APPS = [
   { name: "Spotify",     place: "dock", link: "https://open.spotify.com/artist/2D3FV2zR0ZeGgr23dNyaWr", pic: "icons/spotify.png", col: ["#58b548", "#1f6b3a"], icon: "waves" },
   { name: "YouTube",     place: "dock", link: "https://www.youtube.com/@FaithMonaco",       pic: "icons/youtube.png",    col: ["#ff5a5a", "#b3123f"], icon: "play" },
   { name: "SoundCloud",  place: "dock", link: "https://soundcloud.com/faithofspades",       pic: "icons/soundcloud.png", col: ["#ffb347", "#ff6a2b"], icon: "cloud" },
-  { name: "Linktree",    place: "dock", link: "https://linktr.ee/faithofspades",            pic: "icons/linktree.png",   col: ["#ff7eb6", "#c13fd6"], icon: "tree" },
+  { name: "Apple Music", place: "dock", link: "https://music.apple.com/us/artist/faith-monaco/6800829250", pic: "icons/applemusic.png", col: ["#ff7eb6", "#c13fd6"], icon: "note" },
 ];
 
 // ============================================================
@@ -459,45 +459,30 @@ addEventListener("keydown", (e) => {
 });
 
 // ============================================================
-// (Not used on this site: the Game app opens the snake of the main page.) A maze game: a pixel runner goes through a maze (a new one every level).
-//   arrows / W A S D / swipe = move        tap / space = start
-// Pick up every dot to finish the level. The spiders hunt her: touching one costs a heart (she has 3).
-// Grab a FIRE SWORD (one in each corner) and for a few seconds she burns the spiders instead.
-// HEARTS are the money for the outfits in the shop: 1 for every 10 dots, 3 for a spider, 10 for a level.
+// THE GAME: snake. The phone turns on its side for it (when the window is wide enough).
+//   arrows / W A S D / the thumb stick = turn        tap / space = start
+// Eat the hearts to grow. Every 5 hearts it gets faster. Hit a wall or yourself and the game is over.
+// HEARTS are also the money for the snake skins in the shop: every heart eaten is 1 heart in the bank.
+// The top list is the same one as the snake in the plugin (MODE 1).
 // ============================================================
-// HER: 12 x 12 pixels, two walking steps. Each letter is a colour from HCOL below.
-// Y = braids, y = braid shadow, C = beads, S = skin, K = eyes, W = top, B = jeans, b = jeans shadow, R = boots
-const HER = [
-  ["...YYYYYY...", "..YYYYYYYY..", "..YSSSSSSY..", ".YYSKSSKSYY.", ".YySSSSSSyY.", ".Yy.SSSS.yY.", ".YSWWWWWWSY.", ".C.WWWWWW.C.", "...BBBBBB...", "...BBbbBB...", "...BB..BB...", "...RR..RR..."],
-  ["...YYYYYY...", "..YYYYYYYY..", "..YSSSSSSY..", ".YYSKSSKSYY.", ".YySSSSSSyY.", ".Yy.SSSS.yY.", ".YSWWWWWWSY.", ".C.WWWWWW.C.", "...BBBBBB...", "..BBBbbBBB..", "..BB....BB..", "..RR....RR.."],
-];
-const HCOL = { Y: "#f2df9c", y: "#c9ad62", C: "#cfeaff", S: "#8a5a3c", K: "#1a0e12", W: "#ff4f9a", B: "#4a78c8", b: "#2f559a", R: "#7a4a2a" };
-// THE OUTFITS. price = hearts to buy it, follow = unlocked by tapping a follow button, score = unlocked by reaching that score in one game.
-// col = which colours of HCOL this outfit changes.
+// THE SKINS. price = hearts to buy it, follow = unlocked by tapping a follow button, score = unlocked by reaching that score in one game.
+// col = the snake's colours: H = head, B = body, b = every second body piece, E = eyes.
+const HCOL = { H: "#ff4f9a", B: "#ff8fd3", b: "#e62e97", E: "#140a1c" };
 const SKINS = [
-  { id: "classic", name: "PINK",       info: "PINK TEE, BLUE JEANS", col: {} },
-  { id: "purple",  name: "PURPLE",     price: 30,  info: "COSTS 30 HEARTS", col: { W: "#9a4ae0" } },
-  { id: "lime",    name: "LIME GREEN", price: 60,  info: "COSTS 60 HEARTS", col: { W: "#b4f02a" } },
-  { id: "white",   name: "WHITE TEE",  price: 100, info: "COSTS 100 HEARTS", col: { W: "#ffffff" } },
-  { id: "glow",    name: "GLOW", follow: true, info: "FOLLOW FAITH TO UNLOCK", col: { Y: "#ff4f9a", y: "#b0307a", C: "#ffd95a", S: "#9a5ae0", W: "#4a1a6a", B: "#2a1040", b: "#1a0a2a", R: "#ff4f9a" } },
-  { id: "gold",    name: "GOLD",       score: 5000, info: "REACH 5000 IN ONE GAME", col: { W: "#ffd700", B: "#b8860b", b: "#8a6508", R: "#fff3a0" } },
+  { id: "classic", name: "PINK",     info: "THE FIRST SNAKE", col: {} },
+  { id: "purple",  name: "PURPLE",   price: 30,  info: "COSTS 30 HEARTS", col: { H: "#9a4ae0", B: "#c79bff", b: "#7a2fb0" } },
+  { id: "lime",    name: "LIME",     price: 60,  info: "COSTS 60 HEARTS", col: { H: "#b4f02a", B: "#d8ff7a", b: "#7fb800" } },
+  { id: "ice",     name: "ICE BLUE", price: 100, info: "COSTS 100 HEARTS", col: { H: "#8fe6ff", B: "#dff8ff", b: "#3bb0e0" } },
+  { id: "glow",    name: "ALLOY",    follow: true, info: "FOLLOW FAITH TO UNLOCK", col: { H: "#ffd400", B: "#ff8a00", b: "#e23a1c", E: "#ffffff" } },
+  { id: "gold",    name: "GOLD",     score: 500, info: "REACH 500 IN ONE GAME", col: { H: "#fff3a0", B: "#ffd700", b: "#b8860b" } },
 ];
 const FOLLOW = { instagram: "https://www.instagram.com/faithofspades/", soundcloud: "https://soundcloud.com/faithofspades" };
-// THE SPIDERS: two leg positions. X = body (each spider has its own colour), W / K = eyes.
-const SPIDER = [
-  ["............", "X..X....X..X", ".X..X..X..X.", "..X.XXXX.X..", "...XXXXXX...", "XXXXWKKWXXXX", "...XXXXXX...", "..XXXXXXXX..", ".X.XXXXXX.X.", "X..X....X..X", "X...X..X...X", "............"],
-  ["............", ".X.X....X.X.", ".X..X..X..X.", "..X.XXXX.X..", "X..XXXXXX..X", ".XXXWKKWXXX.", "...XXXXXX...", "..XXXXXXXX..", ".X.XXXXXX.X.", ".X.X....X.X.", "X..X....X..X", "............"],
-];
-const SPIDER_COLS = ["#ff4f9a", "#58d0ff", "#ffb347", "#7ddc6a"];
-const SWORD = ["......WW", ".....WWW", "....WWW.", "G..WWW..", ".GWWW...", "..GG....", ".H.GG...", "H......."];   // W = blade, G = guard, H = handle
 // ---------- easy tuning ----------
-const T = 12;              // one square of the maze, in game pixels
-const HER_SPEED = 6.4;     // squares per second
-const SPIDER_SPEED = 5.0;  // at level 1 (they get a little faster every level)
-const POWER_TIME = 7;      // seconds the fire sword lasts at level 1 (a little shorter every level, never under 3)
-const LIVES = 3;
-const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-const G = { open: false, land: false, mode: "ready", raf: 0, W: 300, H: 500, cols: 23, rows: 29, ox: 4, oy: 58, grid: [], dots: new Map(), left: 0, den: null, her: null, spiders: [], want: null, power: 0, combo: 0, lives: LIVES, level: 1, freeze: 0, after: "", banner: 0, score: 0, best: 0, run: 0, dotRun: 0, parts: [], clock: 0, last: 0, saved: false, paused: false, shake: 0, hcol: HCOL, maze: document.createElement("canvas") };
+const T = 12;              // one square, in game pixels
+const STEP_START = 0.15;   // seconds per square at the start (smaller = faster)
+const STEP_MIN = 0.065;    // the fastest it ever gets
+const LIVES = 1;
+const G = { open: false, land: false, mode: "ready", raf: 0, W: 300, H: 500, cols: 23, rows: 29, ox: 4, oy: 58, snake: [], dir: [1, 0], queue: [], food: [0, 0], acc: 0, eaten: 0, level: 1, freeze: 0, banner: 0, score: 0, best: 0, run: 0, parts: [], clock: 0, last: 0, saved: false, paused: false, shake: 0, hcol: HCOL };
 const gcv = $("gcv"), gx = gcv.getContext("2d");
 function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} return null; }
 // what this visitor has: hearts in the bank, the outfits they own, the one she wears, their best game
@@ -511,70 +496,24 @@ const coarse = matchMedia("(pointer: coarse)").matches;
 const PF8 = '8px "Press Start 2P", monospace', PF16 = '16px "Press Start 2P", monospace';
 try { document.fonts.load(PF8); document.fonts.load(PF16); } catch (e) {}
 
-// ---- a new maze: random, the same left and right, no dead ends, with a den for the spiders in the middle ----
-function genMaze(cols, rows) {
-  const g = Array.from({ length: rows }, () => new Array(cols).fill(1)), mid = (cols - 1) / 2, cw = (mid + 1) / 2, ch = (rows - 1) / 2;
-  const open = (x, y) => { g[y][x] = 0; g[y][cols - 1 - x] = 0; };
-  const seen = Array.from({ length: ch }, () => new Array(cw).fill(false)), stack = [[0, 0]]; seen[0][0] = true; open(1, 1);
-  while (stack.length) {
-    const [cx, cy] = stack[stack.length - 1];
-    const opts = DIRS.filter(([dx, dy]) => { const nx = cx + dx, ny = cy + dy; return nx >= 0 && ny >= 0 && nx < cw && ny < ch && !seen[ny][nx]; });
-    if (!opts.length) { stack.pop(); continue; }
-    const [dx, dy] = opts[Math.floor(Math.random() * opts.length)];
-    open(1 + cx * 2 + dx, 1 + cy * 2 + dy); open(1 + (cx + dx) * 2, 1 + (cy + dy) * 2); seen[cy + dy][cx + dx] = true; stack.push([cx + dx, cy + dy]);
-  }
-  for (let pass = 0; pass < 4; pass++) for (let cy = 0; cy < ch; cy++) for (let cx = 0; cx < cw; cx++) {
-    const x = 1 + cx * 2, y = 1 + cy * 2;
-    if (DIRS.filter(([dx, dy]) => g[y + dy][x + dx] === 0).length > 1) continue;
-    const walls = DIRS.filter(([dx, dy]) => g[y + dy][x + dx] === 1 && x + dx * 2 >= 1 && y + dy * 2 >= 1 && x + dx * 2 <= cols - 2 && y + dy * 2 <= rows - 2);
-    if (walls.length) { const [dx, dy] = walls[Math.floor(Math.random() * walls.length)]; open(x + dx, y + dy); }
-  }
-  let dy0 = Math.floor(rows / 2); if (dy0 % 2 === 0) dy0 -= 1;
-  const den = { x0: mid - 2, x1: mid + 2, y0: dy0 - 1, y1: dy0 + 1, y: dy0, mid };
-  for (let y = den.y0; y <= den.y1; y++) for (let x = den.x0; x <= den.x1; x++) g[y][x] = 0;
-  return { g, den };
-}
-const isOpen = (x, y) => y >= 0 && y < G.rows && x >= 0 && x < G.cols && G.grid[y][x] === 0;
-const inDen = (x, y) => x >= G.den.x0 && x <= G.den.x1 && y >= G.den.y0 && y <= G.den.y1;
-function drawMaze() {
-  const m = G.maze; m.width = G.cols * T; m.height = G.rows * T; const c = m.getContext("2d");
-  c.fillStyle = "#0d0614"; c.fillRect(0, 0, m.width, m.height);
-  for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) {
-    if (G.grid[y][x] === 0) continue;
-    c.fillStyle = "#24103a"; c.fillRect(x * T, y * T, T, T); c.fillStyle = "#b56ae0";
-    if (isOpen(x + 1, y)) c.fillRect(x * T + T - 2, y * T, 2, T); if (isOpen(x - 1, y)) c.fillRect(x * T, y * T, 2, T);
-    if (isOpen(x, y + 1)) c.fillRect(x * T, y * T + T - 2, T, 2); if (isOpen(x, y - 1)) c.fillRect(x * T, y * T, T, 2);
-  }
-  c.fillStyle = "rgba(255,79,154,0.10)"; c.fillRect(G.den.x0 * T, G.den.y0 * T, 5 * T, 3 * T);
-}
-function newLevel() {
-  const m = genMaze(G.cols, G.rows); G.grid = m.g; G.den = m.den; G.dots = new Map(); G.left = 0;
-  const startX = G.den.mid, startY = G.rows - 2, corners = [[1, 1], [G.cols - 2, 1], [1, G.rows - 2], [G.cols - 2, G.rows - 2]];
-  for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) if (G.grid[y][x] === 0 && !inDen(x, y) && !(x === startX && y === startY)) { G.dots.set(y * G.cols + x, 1); G.left++; }
-  for (const [x, y] of corners) { if (G.dots.get(y * G.cols + x) === 1) G.left--; G.dots.set(y * G.cols + x, 2); }   // (a sword takes a dot's place, so that dot must not be counted)
-  drawMaze(); place(); G.banner = 2;
-}
-// everybody back to their starting spot (a new level, or after losing a heart)
-function place() {
-  G.her = { tx: G.den.mid, ty: G.rows - 2, dx: 0, dy: 0, p: 0, face: 1, step: 0 }; G.want = null; G.power = 0; G.combo = 0;
-  G.spiders = SPIDER_COLS.map((col, i) => ({ tx: G.den.mid - 1 + (i % 3), ty: G.den.y, dx: 0, dy: 0, p: 0, col, kind: i, wait: 0.8 + i * 2.2, dead: 0 }));
-}
+
+function placeFood() { let f; do { f = [Math.floor(Math.random() * G.cols), Math.floor(Math.random() * G.rows)]; } while (G.snake.some((c) => c[0] === f[0] && c[1] === f[1])); G.food = f; }
 function gReset() {
-  Object.assign(G, { score: 0, run: 0, dotRun: 0, lives: LIVES, level: 1, parts: [], freeze: 0, after: "", saved: false, paused: false, shake: 0, hcol: skinCols(SAVE.skin) });
-  newLevel(); $("gOver").classList.remove("on"); $("gPauseBox").classList.remove("on"); $("gShop").classList.remove("on"); gMode();
+  const y = G.rows >> 1, x = Math.max(4, Math.floor(G.cols / 3));
+  Object.assign(G, { score: 0, run: 0, eaten: 0, level: 1, parts: [], freeze: 0, acc: 0, saved: false, paused: false, shake: 0, banner: 0, hcol: skinCols(SAVE.skin), snake: [[x, y], [x - 1, y], [x - 2, y], [x - 3, y]], dir: [1, 0], queue: [] });
+  placeFood(); $("gOver").classList.remove("on"); $("gPauseBox").classList.remove("on"); $("gShop").classList.remove("on"); gMode();
 }
 function gMode() { $("game").classList.toggle("run", G.mode === "run" && !G.paused); }
 function gStart() { G.mode = "run"; gReset(); }
-const px = (e) => G.ox + (e.tx + e.dx * e.p) * T, py = (e) => G.oy + (e.ty + e.dy * e.p) * T;
 function burst(n, x, y, pw, cols, up) { for (let i = 0; i < n; i++) G.parts.push({ x, y, vx: (Math.random() - 0.5) * pw, vy: (Math.random() - 0.5) * pw - (up || 0), c: cols[i % cols.length], life: 0.3 + Math.random() * 0.5 }); }
-const FIRE = ["#b56ae0", "#7a2fb0", "#ff4f9a", "#f6dcff"];
-function steer(x, y) { if (G.mode === "run" && !G.paused) G.want = [x, y]; }
+// a turn waits in a short line, so two quick turns (up, then left) both happen, one square after the other
+function steer(x, y) { if (G.mode !== "run" || G.paused) return; const last = G.queue.length ? G.queue[G.queue.length - 1] : G.dir; if ((x === last[0] && y === last[1]) || (x === -last[0] && y === -last[1]) || G.queue.length >= 2) return; G.queue.push([x, y]); }
 function gPress() { if (!G.paused && G.mode === "ready") gStart(); }
 function gDie() {
   G.mode = "over"; gMode();
   SAVE.discs += G.run; SAVE.best = Math.max(SAVE.best, G.score); G.best = Math.max(G.best, SAVE.best); unlockByScore(); keep();
   $("gGot").textContent = "+" + G.run + " HEARTS · YOU HAVE " + SAVE.discs;
-  $("gScore").textContent = "SCORE " + G.score + " · LEVEL " + G.level;
+  $("gScore").textContent = "SCORE " + G.score + " · LENGTH " + G.snake.length;
   $("gName").value = store("fm-name") || ""; $("gForm").style.display = "flex";
   gBoard(""); loadTop().then(() => { if (G.mode === "over") gBoard(G.saved ? store("fm-name") : ""); });
   setTimeout(() => { if (G.mode === "over") $("gOver").classList.add("on"); }, 750);
@@ -630,7 +569,7 @@ function shopDraw() {
   unlockByScore(); $("shopDiscs").textContent = SAVE.discs + " HEARTS";
   $("shopList").innerHTML = SKINS.map((k, i) => { const t = shopTag(k); return `<li class="${i === shopSel ? "sel" : ""}" data-i="${i}"><span>${k.name}</span><i class="${t[1]}">${t[0]}</i></li>`; }).join("");
   const k = SKINS[shopSel], own = SAVE.owned.includes(k.id), act = $("shopAct");
-  $("shopInfo").textContent = SAVE.skin === k.id ? "SHE'S WEARING THIS ONE" : own ? "TAP WEAR TO PUT IT ON" : k.score ? k.info + " (BEST " + SAVE.best + ")" : k.price && SAVE.discs < k.price ? k.info + " · " + (k.price - SAVE.discs) + " MORE TO GO" : k.info;
+  $("shopInfo").textContent = SAVE.skin === k.id ? "THE SNAKE WEARS THIS ONE" : own ? "TAP WEAR TO PUT IT ON" : k.score ? k.info + " (BEST " + SAVE.best + ")" : k.price && SAVE.discs < k.price ? k.info + " · " + (k.price - SAVE.discs) + " MORE TO GO" : k.info;
   $("shopFol").classList.toggle("on", !!k.follow && !own); act.style.display = k.follow && !own ? "none" : "block";
   act.disabled = SAVE.skin === k.id || (!own && !(k.price && SAVE.discs >= k.price));
   act.textContent = SAVE.skin === k.id ? "WORN" : own ? "WEAR" : k.price ? "BUY · " + k.price : "LOCKED";
@@ -678,122 +617,76 @@ function drawStick(c) {
   for (let y = 0; y < 6; y++) for (let x = 0; x < 7; x++) if (HT[y][x] === "X") c.fillRect(kx - Math.floor(3.5 * k) + x * k, ky - 3 * k + y * k, k, k);
 }
 
-// move one of them along the maze; arrive() runs every time it lands on a new square and picks the next direction
-function walk(e, speed, dt, arrive) {
-  if (!e.dx && !e.dy) { arrive(e); if (!e.dx && !e.dy) return; }
-  e.p += speed * dt;
-  while (e.p >= 1) { e.tx += e.dx; e.ty += e.dy; e.p -= 1; arrive(e); if (!e.dx && !e.dy) { e.p = 0; break; } }
-}
-function herArrive(h) {
-  const k = h.ty * G.cols + h.tx, d = G.dots.get(k);
-  if (d) {
-    G.dots.delete(k);
-    if (d === 1) { G.left--; G.score += 10; if (++G.dotRun % 10 === 0) G.run++; }
-    else { G.score += 50; G.power = Math.max(3, POWER_TIME - (G.level - 1) * 0.5); G.combo = 0; burst(16, G.ox + h.tx * T + 6, G.oy + h.ty * T + 6, 120, FIRE, 30); for (const s of G.spiders) if (!s.wait && !s.dead) { s.tx += s.dx; s.ty += s.dy; s.dx = -s.dx; s.dy = -s.dy; s.p = 1 - s.p; } }
-    if (G.left <= 0) { G.freeze = 1.4; G.after = "level"; G.run += 10; burst(40, G.ox + h.tx * T + 6, G.oy + h.ty * T + 6, 260, ["#ffd95a", "#ff4f9a", "#ffffff", "#b56ae0"], 40); }
+
+function snStep() {
+  if (G.queue.length) G.dir = G.queue.shift();
+  const h = G.snake[0], n = [h[0] + G.dir[0], h[1] + G.dir[1]], eat = n[0] === G.food[0] && n[1] === G.food[1], body = eat ? G.snake : G.snake.slice(0, -1);
+  if (n[0] < 0 || n[1] < 0 || n[0] >= G.cols || n[1] >= G.rows || body.some((c) => c[0] === n[0] && c[1] === n[1])) {   // a wall, or itself
+    G.freeze = 0.9; G.shake = 0.35; burst(30, G.ox + h[0] * T + 6, G.oy + h[1] * T + 6, 220, [G.hcol.H, G.hcol.B, "#ffffff"]); return;
   }
-  const w = G.want;
-  if (w && isOpen(h.tx + w[0], h.ty + w[1])) { h.dx = w[0]; h.dy = w[1]; }
-  else if (!isOpen(h.tx + h.dx, h.ty + h.dy)) { h.dx = 0; h.dy = 0; }
-  if (h.dx) h.face = h.dx;
-}
-// where each spider wants to go: 0 = straight at her, 1 = ahead of her, 2 = wanders, 3 = hunts from far away, backs off to its corner up close
-function spiderArrive(s) {
-  const h = G.her; let tx = h.tx, ty = h.ty;
-  if (s.kind === 1) { tx += h.dx * 4; ty += h.dy * 4; }
-  if (s.kind === 3 && Math.abs(s.tx - h.tx) + Math.abs(s.ty - h.ty) < 7) { tx = 1; ty = G.rows - 2; }
-  let opts = DIRS.filter(([dx, dy]) => isOpen(s.tx + dx, s.ty + dy) && !(dx === -s.dx && dy === -s.dy && (s.dx || s.dy)));
-  if (!opts.length) opts = DIRS.filter(([dx, dy]) => isOpen(s.tx + dx, s.ty + dy));
-  if (!opts.length) { s.dx = 0; s.dy = 0; return; }
-  let pick;
-  if (s.kind === 2 || Math.random() < 0.12) pick = opts[Math.floor(Math.random() * opts.length)];
-  else { const dist = ([dx, dy]) => (s.tx + dx - tx) ** 2 + (s.ty + dy - ty) ** 2; opts.sort((a, b) => dist(a) - dist(b)); pick = G.power > 0 ? opts[opts.length - 1] : opts[0]; }
-  s.dx = pick[0]; s.dy = pick[1];
+  G.snake.unshift(n);
+  if (eat) { G.score += 10; G.run++; G.eaten++; burst(12, G.ox + n[0] * T + 6, G.oy + n[1] * T + 6, 120, ["#ff4f9a", "#ffd95a", "#ffffff"], 20); if (G.eaten % 5 === 0) { G.level++; G.banner = 1.4; } placeFood(); } else G.snake.pop();
 }
 function gUpdate(dt) {
   G.clock += dt; if (G.shake > 0) G.shake -= dt; if (G.banner > 0) G.banner -= dt;
   for (const p of G.parts) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= 1 - 2 * dt; p.vy *= 1 - 2 * dt; p.life -= dt; }
   G.parts = G.parts.filter((p) => p.life > 0);
   if (G.mode !== "run") return;
-  if (G.freeze > 0) {
-    G.freeze -= dt; if (G.freeze > 0) return;
-    if (G.after === "level") { G.level++; newLevel(); } else if (G.after === "hit") { if (G.lives <= 0) { gDie(); return; } place(); }
-    G.after = ""; return;
-  }
-  const h = G.her;
-  // turning straight back works at once, without waiting for the next corner
-  if (G.want && (h.dx || h.dy) && G.want[0] === -h.dx && G.want[1] === -h.dy) { h.tx += h.dx; h.ty += h.dy; h.dx = -h.dx; h.dy = -h.dy; h.p = 1 - h.p; if (h.dx) h.face = h.dx; }
-  walk(h, HER_SPEED, dt, herArrive); if (h.dx || h.dy) h.step += dt;
-  if (G.freeze > 0) return;
-  if (G.power > 0) { G.power -= dt; if (Math.random() < dt * 30) burst(1, px(h) + 6 + h.face * 8, py(h) + 2, 20, FIRE, 40); }
-  const sp = Math.min(7.4, SPIDER_SPEED + (G.level - 1) * 0.3);
-  for (const s of G.spiders) {
-    if (s.dead > 0) { s.dead -= dt; if (s.dead <= 0) { s.tx = G.den.mid; s.ty = G.den.y; s.dx = s.dy = 0; s.p = 0; s.wait = 1.5; } continue; }
-    if (s.wait > 0) { s.wait = Math.max(0, s.wait - dt); continue; }
-    walk(s, G.power > 0 ? sp * 0.6 : sp, dt, spiderArrive);
-    if (Math.abs(px(s) - px(h)) + Math.abs(py(s) - py(h)) < T * 0.8) {
-      if (G.power > 0) { G.combo++; G.score += 200 * G.combo; G.run += 3; s.dead = 4; G.shake = 0.15; burst(22, px(s) + 6, py(s) + 6, 200, FIRE.concat(s.col), 30); }
-      else { G.lives--; G.freeze = 1.1; G.after = "hit"; G.shake = 0.35; burst(30, px(h) + 6, py(h) + 6, 220, [G.hcol.W, G.hcol.Y, "#ff4f9a", "#ffffff"]); break; }
-    }
-  }
+  if (G.freeze > 0) { G.freeze -= dt; if (G.freeze <= 0) gDie(); return; }
+  const step = Math.max(STEP_MIN, STEP_START - (G.level - 1) * 0.008); G.acc += dt;
+  while (G.acc >= step && G.freeze <= 0) { G.acc -= step; snStep(); }
 }
-function sprite(c, rows, x, y, s, col, flip) { for (let r = 0; r < rows.length; r++) { const row = rows[r], n = row.length; for (let q = 0; q < n; q++) { const k = col[row[flip ? n - 1 - q : q]]; if (k) { c.fillStyle = k; c.fillRect(x + q * s, y + r * s, s, s); } } } }
-function drawHer(c, x, y, s, cols, frame, face) { sprite(c, HER[frame], x, y, s, cols, face < 0); }
-function drawSword(c, x, y, s, face) { sprite(c, SWORD, x, y, s, { W: Math.floor(G.clock * 10) % 2 ? "#f6dcff" : "#b56ae0", G: "#ffd95a", H: "#7a4a2a" }, face < 0); }
-function drawHeart(c, x, y, col) { const H = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]; c.fillStyle = col || "#ff4f9a"; for (let r = 0; r < 6; r++) for (let q = 0; q < 7; q++) if (H[r][q] === "X") c.fillRect(x + q, y + r, 1, 1); }
+function drawHeart(c, x, y, col, k) { const H = [".XX.XX.", "XXXXXXX", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."]; k = k || 1; c.fillStyle = col || "#ff4f9a"; for (let r = 0; r < 6; r++) for (let q = 0; q < 7; q++) if (H[r][q] === "X") c.fillRect(x + q * k, y + r * k, k, k); }
+function drawSnake(c, cells, dir, cols, ox, oy, t) {
+  for (let i = cells.length - 1; i >= 0; i--) { const x = ox + cells[i][0] * t, y = oy + cells[i][1] * t; c.fillStyle = i === 0 ? cols.H : i % 2 ? cols.B : cols.b; c.fillRect(x + 1, y + 1, t - 2, t - 2); c.fillStyle = "rgba(255,255,255,0.35)"; c.fillRect(x + 1, y + 1, t - 2, 2); }
+  const hx = ox + cells[0][0] * t, hy = oy + cells[0][1] * t, e = Math.max(2, Math.round(t / 6)), a = Math.round(t * 0.25), b = Math.round(t * 0.75) - e; c.fillStyle = cols.E;
+  if (dir[0]) { const ex = dir[0] > 0 ? b : a; c.fillRect(hx + ex, hy + a, e, e); c.fillRect(hx + ex, hy + b, e, e); } else { const ey = dir[1] > 0 ? b : a; c.fillRect(hx + a, hy + ey, e, e); c.fillRect(hx + b, hy + ey, e, e); }
+}
+// the little snake in the shop window
+function drawHer(c, x, y, s, cols) { drawSnake(c, [[4, 1], [3, 1], [2, 1], [1, 1], [1, 2], [0, 2]], [1, 0], cols, 2, 4, 10); }
 function gDraw() {
-  const W = G.W, H = G.H, c = gx, h = G.her;
+  const W = G.W, H = G.H, c = gx;
   c.save(); if (G.shake > 0) c.translate(Math.round((Math.random() - 0.5) * 5), Math.round((Math.random() - 0.5) * 5));
   const bgc = c.createLinearGradient(0, 0, 0, H); bgc.addColorStop(0, "#140a1c"); bgc.addColorStop(1, "#2a1040");
   c.fillStyle = bgc; c.fillRect(-6, -6, W + 12, H + 12);
-  c.drawImage(G.maze, G.ox, G.oy);
-  for (const [k, d] of G.dots) { const x = G.ox + (k % G.cols) * T, y = G.oy + Math.floor(k / G.cols) * T; if (d === 1) { c.fillStyle = "#ffb7d8"; c.fillRect(x + 5, y + 5, 2, 2); } else drawSword(c, x + 2, y + 2 + Math.round(Math.sin(G.clock * 5)), 1, 1); }
-  if (G.mode !== "over") {
-    const ending = G.power > 0 && G.power < 2 && Math.floor(G.clock * 8) % 2;
-    for (const s of G.spiders) { if (s.dead > 0) continue; const col = G.power > 0 && !ending ? "#cfc8e6" : s.col; sprite(c, SPIDER[Math.floor(G.clock * 8 + s.kind) % 2], Math.round(px(s)), Math.round(py(s)) + (s.wait > 0 ? Math.round(Math.sin(G.clock * 6 + s.kind)) : 0), 1, { X: col, W: "#ffffff", K: "#140a1c" }, false); }
-    if (!(G.after === "hit" && G.freeze > 0)) {
-      const x = Math.round(px(h)), y = Math.round(py(h));
-      drawHer(c, x, y, 1, G.hcol, Math.floor(h.step * 9) % 2, h.face);
-      if (G.power > 0 && !ending) drawSword(c, x + (h.face > 0 ? 9 : -5), y - 1, 1, h.face);
-    }
+  const fw = G.cols * T, fh = G.rows * T;
+  c.fillStyle = "#0d0614"; c.fillRect(G.ox, G.oy, fw, fh); c.fillStyle = "rgba(255,255,255,0.06)"; for (let y = 0; y < G.rows; y++) for (let x = 0; x < G.cols; x++) c.fillRect(G.ox + x * T + 5, G.oy + y * T + 5, 2, 2);
+  c.strokeStyle = "#b56ae0"; c.lineWidth = 2; c.strokeRect(G.ox - 1, G.oy - 1, fw + 2, fh + 2);
+  if (G.mode !== "ready") {
+    drawHeart(c, G.ox + G.food[0] * T + 2, G.oy + G.food[1] * T + 3 + Math.round(Math.sin(G.clock * 6)), "#ff4f9a");
+    if (!(G.mode === "over" || (G.freeze > 0 && Math.floor(G.clock * 12) % 2))) drawSnake(c, G.snake, G.dir, G.hcol, G.ox, G.oy, T);
   }
   for (const p of G.parts) { c.globalAlpha = Math.max(0, Math.min(1, p.life * 2.5)); c.fillStyle = p.c; c.fillRect(Math.round(p.x), Math.round(p.y), 2, 2); }
   c.globalAlpha = 1; c.restore();
   const top = G.land ? 12 : 36, left = G.land ? 76 : 94, shadow = (s, x, y, col) => { c.fillStyle = "rgba(20,12,51,0.7)"; c.fillText(s, x + 1, y + 1); c.fillStyle = col; c.fillText(s, x, y); };
   c.font = PF8; c.textBaseline = "top"; c.textAlign = "right"; shadow(G.mode === "run" ? String(G.score) : "HI " + Math.max(G.best, G.score), W - 8, top + 1, "#fff");
-  if (G.mode === "run") { for (let i = 0; i < G.lives; i++) drawHeart(c, left + i * 10, top + 2); c.textAlign = "left"; shadow("LV " + G.level, left + LIVES * 10 + 6, top + 1, "#ffd95a"); if (G.power > 0) { c.fillStyle = "#b56ae0"; c.fillRect(left, top + 14, Math.round(G.power * 6), 2); } }
+  if (G.mode === "run") { drawHeart(c, left, top + 2); c.textAlign = "left"; shadow(String(G.run), left + 11, top + 1, "#fff"); shadow("SPEED " + G.level, left + 44, top + 1, "#ffd95a"); }
   drawStick(c);
   if (G.paused) { c.fillStyle = "rgba(20,12,51,0.45)"; c.fillRect(0, 0, W, H); }
-  c.textAlign = "center"; const fh = G.rows * T, mid = Math.round(G.oy + Math.max(8, (fh - 150) / 2));
+  c.textAlign = "center"; const mid = Math.round(G.oy + Math.max(8, (fh - 150) / 2));
   if (G.mode === "ready") {
     c.fillStyle = "rgba(20,10,28,0.78)"; c.fillRect(0, G.oy - 3, W, H);
-    c.font = PF16; shadow("FAITH MONACO", W / 2, mid, "#fff");
-    drawHer(c, Math.round(W / 2 - 30), mid + 30, 3, G.hcol, Math.floor(G.clock * 4) % 2, 1); drawSword(c, Math.round(W / 2 + 2), mid + 26, 3, 1);
-    if (Math.random() < 0.5) burst(1, W / 2 + 20, mid + 30, 16, FIRE, 30);
-    c.font = PF8; shadow("PICK UP EVERY DOT", W / 2, mid + 76, "#fff"); shadow("RUN FROM THE SPIDERS", W / 2, mid + 90, "#f6dcff");
-    shadow("GRAB A FIRE SWORD TO BURN THEM", W / 2, mid + 104, "#f6dcff");
-    if (Math.floor(G.clock * 2) % 2) shadow(coarse ? "TAP TO START" : "SPACE = START", W / 2, mid + 124, "#ffd95a");
-    c.font = PF8; shadow(coarse ? "DRAG THE PINK STICK = MOVE" : "ARROWS OR W A S D = MOVE", W / 2, mid + 142, "rgba(255,255,255,0.6)");
-  } else if (G.mode === "run" && G.banner > 0) { c.globalAlpha = Math.min(1, G.banner * 2); c.font = PF16; shadow("LEVEL " + G.level, W / 2, G.oy + G.den.y0 * T - 20, "#ffd95a"); c.globalAlpha = 1; }
+    c.font = PF16; shadow("FAITH MONACO", W / 2, mid, "#fff"); c.font = PF8; shadow("SNAKE", W / 2, mid + 24, "#ffd95a");
+    drawSnake(c, [[5, 0], [4, 0], [3, 0], [2, 0], [1, 0], [0, 0]], [1, 0], G.hcol, Math.round(W / 2 - 52), mid + 44, 12); drawHeart(c, Math.round(W / 2 + 34), mid + 44 + Math.round(Math.sin(G.clock * 6)), "#ff4f9a", 2);
+    shadow("EAT THE HEARTS", W / 2, mid + 76, "#fff"); shadow("DON'T HIT THE WALLS OR YOURSELF", W / 2, mid + 90, "#f6dcff");
+    if (Math.floor(G.clock * 2) % 2) shadow(coarse ? "TAP TO START" : "SPACE = START", W / 2, mid + 114, "#ffd95a");
+    shadow(coarse ? "DRAG THE PINK STICK = TURN" : "ARROWS OR W A S D = TURN", W / 2, mid + 132, "rgba(255,255,255,0.6)");
+  } else if (G.mode === "run" && G.banner > 0) { c.globalAlpha = Math.min(1, G.banner * 2); c.font = PF16; shadow("FASTER!", W / 2, G.oy + 20, "#ffd95a"); c.globalAlpha = 1; }
 }
 function gLoop(now) { const dt = Math.max(0, Math.min(0.05, (now - G.last) / 1000)); G.last = now; if (!G.paused) gUpdate(dt); gDraw(); G.raf = requestAnimationFrame(gLoop); }
 // the phone turns on its side for the game when the window is wide enough for it
 function openGame() {
-  if (window.parent !== window) { window.parent.postMessage("fm-open-game", "*"); return; }   // shown inside index.html: the main page opens its snake game
-  location.href = "index.html"; return;                                                       // opened on its own: go to the main page
   const ph = $("phone"), sc = document.querySelector(".screen"), land = innerWidth >= ph.offsetHeight + 40;
   G.land = land; const w = land ? sc.clientHeight : sc.clientWidth, h = land ? sc.clientWidth : sc.clientHeight;
   if (land) { G.H = 240; G.W = Math.round(240 * w / h); } else { G.W = 300; G.H = Math.max(390, Math.round(300 * h / w)); }
-  // the maze fills what is left under the score line. It needs an odd number of squares each way (and 3, 7, 11... across, so the middle lines up).
-  const top = land ? 34 : 58; let cols = Math.floor((G.W - 8) / T), rows = Math.floor((G.H - top - 6) / T);
-  while (cols % 4 !== 3) cols--; if (rows % 2 === 0) rows--; if (!land) rows = Math.min(rows, 29);
+  const top = land ? 34 : 58; let cols = Math.floor((G.W - 8) / T), rows = Math.floor((G.H - top - 6) / T); if (!land) rows = Math.min(rows, 29);
   G.cols = cols; G.rows = rows; G.ox = Math.floor((G.W - cols * T) / 2); G.oy = land ? top + Math.floor((G.H - top - rows * T) / 2) : top;
   gcv.width = G.W; gcv.height = G.H; gx.imageSmoothingEnabled = false;
   $("game").style.setProperty("--gw", w + "px"); $("game").style.setProperty("--gh", h + "px");
   $("game").classList.toggle("land", land); void ph.offsetWidth; ph.classList.toggle("land", land);
   $("np").style.transform = land ? `translateY(${-(ph.offsetHeight - ph.offsetWidth) / 2}px)` : "";
   G.open = true; G.mode = "ready"; gReset(); pick(-1); $("game").classList.add("on"); $("np").classList.remove("menu"); $("wwrap").classList.remove("menu");
-  $("hint").textContent = "arrows = move · esc = pause"; showClip();
+  $("hint").textContent = "arrows = turn · esc = pause"; showClip();
   G.last = performance.now(); cancelAnimationFrame(G.raf); G.raf = requestAnimationFrame(gLoop);
 }
 function closeGame() {
