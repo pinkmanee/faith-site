@@ -1,4 +1,15 @@
-The app and link pictures. The file name must be exactly one of these (small letters, .png):
-instagram.png  x.png  splice.png  beatstars.png  game.png
-spotify.png  youtube.png  soundcloud.png  applemusic.png
-If a file is missing, the site draws a simple sign instead.
+Save the app pictures into this folder with exactly these names:
+
+  instagram.png
+  tiktok.png
+  x.png
+  spotify.png
+  youtube.png
+  soundcloud.png
+  applemusic.png
+  game.png       (optional)
+  merch.png      (optional)
+  tour.png       (optional)
+
+Square pictures work best. Any picture that is missing
+shows a simple drawn icon instead.
